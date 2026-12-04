@@ -61,6 +61,10 @@ function resolveDatabaseConfig(rawEnv = process.env) {
     name: rawEnv.DB_NAME || rawEnv.MYSQLDATABASE || urlConfig.name || 'studyai_db',
     connectionLimit: Number(rawEnv.DB_CONNECTION_LIMIT || 10),
     ssl: sslEnabled,
+    allowPublicKeyRetrieval:
+      rawEnv.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== undefined && rawEnv.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== ''
+        ? parseBoolean(rawEnv.DB_ALLOW_PUBLIC_KEY_RETRIEVAL, !sslEnabled)
+        : !sslEnabled,
     sslRejectUnauthorized: parseBoolean(rawEnv.DB_SSL_REJECT_UNAUTHORIZED, true),
     sslCa: rawEnv.DB_SSL_CA ? String(rawEnv.DB_SSL_CA).replace(/\\n/g, '\n') : ''
   };

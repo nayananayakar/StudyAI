@@ -12,7 +12,7 @@ async function openMigrationConnection(dbConfig) {
     user: dbConfig.user,
     password: dbConfig.password,
     multipleStatements: true,
-    ...(ssl ? { ssl } : {})
+    ...(ssl ? { ssl } : { allowPublicKeyRetrieval: dbConfig.allowPublicKeyRetrieval !== false })
   };
 
   try {

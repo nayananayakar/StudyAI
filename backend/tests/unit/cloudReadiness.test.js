@@ -20,6 +20,7 @@ test('resolveDatabaseConfig supports explicit DB_*, Railway MYSQL*, and mysql://
   assert.equal(fromRailwayVars.password, 'secret_value');
   assert.equal(fromRailwayVars.name, 'railway');
   assert.equal(fromRailwayVars.ssl, false);
+  assert.equal(fromRailwayVars.allowPublicKeyRetrieval, true);
   assert.equal(buildMysqlSslConfig(fromRailwayVars), undefined);
 
   const fromUrl = resolveDatabaseConfig({
@@ -31,6 +32,7 @@ test('resolveDatabaseConfig supports explicit DB_*, Railway MYSQL*, and mysql://
   assert.equal(fromUrl.password, 'p@ss/123');
   assert.equal(fromUrl.name, 'studyai');
   assert.equal(fromUrl.ssl, true);
+  assert.equal(fromUrl.allowPublicKeyRetrieval, false);
   assert.deepEqual(buildMysqlSslConfig(fromUrl), { rejectUnauthorized: true });
 
   const explicitOverrides = resolveDatabaseConfig({

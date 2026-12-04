@@ -16,4 +16,4 @@ RUN mkdir -p /app/backend/storage/uploads /app/backend/storage/temp
 
 EXPOSE 8080
 
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npm run migrate && npm start"]

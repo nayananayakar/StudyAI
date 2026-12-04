@@ -17,7 +17,7 @@ function getPool() {
       queueLimit: 0,
       namedPlaceholders: false,
       timezone: 'Z',
-      ...(ssl ? { ssl } : {})
+      ...(ssl ? { ssl } : { allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval !== false })
     });
   }
   return pool;
