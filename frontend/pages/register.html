@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" style="max-width:540px;">
+      <a href="/" class="auth-logo">
+        <img src="/assets/icons/logo.svg" alt="StudyAI" />
+        <span class="sidebar-brand-title">StudyAI</span>
+      </a>
+      <h1>Create your student account</h1>
+      <p class="text-sm" style="margin:6px 0 22px;">Start organizing courses, extracting notes, and generating AI exam prep.</p>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="fullName">Full Name</label>
+          <input class="form-control" type="text" id="fullName" name="fullName" required placeholder="Alex Morgan" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" name="email" required placeholder="alex@university.edu" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" type="password" id="password" name="password" required minlength="8" placeholder="Min. 8 characters" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="academicLevel">Academic Level</label>
+            <select class="form-select" id="academicLevel" name="academicLevel">
+              <option value="High School">High School</option>
+              <option value="Undergraduate" selected>Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+              <option value="Competitive Exam">Competitive Exam</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="institution">College (Optional)</label>
+            <input class="form-control" type="text" id="institution" name="institution" placeholder="State University" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="branch">Branch (Optional)</label>
+            <input class="form-control" type="text" id="branch" name="branch" placeholder="Computer Science" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="semester">Semester (Optional)</label>
+            <input class="form-control" type="text" id="semester" name="semester" placeholder="Semester 4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="targetExam">Target Exam (Optional)</label>
+            <input class="form-control" type="text" id="targetExam" name="targetExam" placeholder="Fall Finals 2026" />
+          </div>
+        </div>
+        <button type="submit" id="register-submit" class="btn btn-primary btn-block" style="margin-top:8px;">Create Account</button>
+      </form>
+
+      <p class="text-sm" style="margin-top:18px;text-align:center;">
+        Already have an account? <a href="/pages/login.html" style="color:var(--primary);font-weight:600;">Sign in</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/js/pages/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Courses — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/courses.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>My Courses</h1>
+            <p class="text-sm">Organize your academics cleanly: Courses → Subjects → Syllabus → Modules → Topics.</p>
+          </div>
+          <button type="button" id="new-course-btn" class="btn btn-primary">+ Create Course</button>
+        </div>
+
+        <section id="courses-grid" class="grid-3"></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/courses.js"></script>
+</body>
+</html>

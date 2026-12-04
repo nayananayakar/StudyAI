@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Planner — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/planner.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Study Planner</h1>
+            <p class="text-sm">Manage exam preparation goals, daily schedules, weekly study timetables, and revision reminders.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="add-task-btn" class="btn btn-secondary">+ Add Task</button>
+            <button type="button" id="new-plan-btn" class="btn btn-primary">+ Create Exam Goal</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Exam Preparation Goals</h3>
+            <div id="plans-list" class="stack" style="gap:10px;"></div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Revision Reminders</h3>
+            <div id="reminders-list" class="stack" style="gap:10px;"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-header" style="flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h3 class="card-title">Study Schedule &amp; Timetable</h3>
+              <div class="segmented-control">
+                <button type="button" class="segmented-btn active" id="view-daily-btn">Daily Schedule</button>
+                <button type="button" class="segmented-btn" id="view-weekly-btn">Weekly Timetable</button>
+              </div>
+            </div>
+            <select class="form-select" id="task-status-filter" style="max-width:190px;">
+              <option value="">All Tasks</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div id="tasks-list" class="stack" style="gap:10px;"></div>
+          <div id="weekly-timetable" class="weekly-timetable-grid" style="display:none;"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/planner.js"></script>
+</body>
+</html>

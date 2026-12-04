@@ -1,0 +1,23 @@
+{
+  "name": "studyai",
+  "version": "1.0.0",
+  "description": "StudyAI - AI-Powered Personalized Academic Learning and Exam Preparation Platform",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install",
+    "dev": "npm --prefix backend run dev",
+    "start": "npm --prefix backend start",
+    "migrate": "npm --prefix backend run migrate",
+    "test": "npm --prefix backend test"
+  },
+  "keywords": [
+    "ai",
+    "education",
+    "study-platform",
+    "gemini-ai",
+    "nodejs",
+    "express",
+    "mysql"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/temp/*
+!storage/temp/.gitkeep
+*.log
+*.traineddata

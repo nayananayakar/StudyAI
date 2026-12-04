@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 id="welcome-heading">Welcome back</h1>
+            <p id="welcome-subtitle" class="text-sm">Upload notes to study immediately, or continue where you left off.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="quick-upload-hero-btn" class="btn btn-primary btn-lg">
+              <span>+ Quick Upload</span>
+            </button>
+            <a href="/pages/ai-tools.html" class="btn btn-secondary">Open AI Study Studio</a>
+          </div>
+        </div>
+
+        <div class="dashboard-top-grid">
+          <section class="card" id="instant-upload-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Instant Upload &amp; AI Action</h3>
+                <p class="text-xs text-muted" style="margin-top:3px;">Upload any material right away—course selection is completely optional.</p>
+              </div>
+              <span class="badge badge-primary">PDF 100MB · DOCX 25MB · IMG 15MB</span>
+            </div>
+
+            <div class="dashboard-upload-controls">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="upload-course-select">Course (Optional)</label>
+                <select class="form-select" id="upload-course-select">
+                  <option value="">General Library (Unassigned)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="upload-category-select">Document Type</label>
+                <select class="form-select" id="upload-category-select">
+                  <option value="notes">Lecture Notes</option>
+                  <option value="syllabus">Syllabus</option>
+                  <option value="question_paper">Question Paper</option>
+                  <option value="textbook">Textbook Chapter</option>
+                  <option value="assignment">Assignment</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="dashboard-dropzone" class="dropzone">
+              <div class="dropzone-icon" id="dropzone-upload-icon"></div>
+              <p class="font-semibold text-sm">Drag &amp; drop a file here, or click to browse</p>
+              <p class="text-xs text-muted" style="margin-top:4px;">PDF (max 100 MB) · DOCX (max 25 MB) · JPG/PNG OCR (max 15 MB)</p>
+              <input type="file" id="dashboard-file-input" accept=".pdf,.jpg,.jpeg,.png,.docx" hidden />
+            </div>
+
+            <div id="upload-progress-wrap" class="upload-progress-wrap" style="display:none;">
+              <p id="upload-progress-label" class="text-xs font-semibold" style="margin-bottom:6px;"></p>
+              <div class="progress-bar-track"><div id="upload-progress-fill" class="progress-bar-fill" style="width:0%;"></div></div>
+            </div>
+
+            <div id="instant-ai-panel" class="instant-ai-panel" style="display:none;"></div>
+          </section>
+
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <h3 class="card-title">Continue Learning</h3>
+                <a href="/pages/library.html" class="text-xs font-semibold" style="color:var(--primary);">My Library →</a>
+              </div>
+              <div id="continue-learning-box"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h3 class="card-title">Study Progress</h3>
+                <a href="/pages/ai-tools.html?category=practice&panel=weak_topics" class="text-xs font-semibold" style="color:var(--primary);">Weak Topics →</a>
+              </div>
+              <div class="progress-summary-metrics">
+                <div class="progress-mini-box">
+                  <div class="progress-mini-val" id="stat-completion">0%</div>
+                  <div class="progress-mini-lbl" id="stat-topics-sub">0/0 topics</div>
+                </div>
+                <div class="progress-mini-box">
+                  <div class="progress-mini-val" id="stat-quiz-avg">0%</div>
+                  <div class="progress-mini-lbl" id="stat-quiz-sub">0 quizzes</div>
+                </div>
+                <div class="progress-mini-box">
+                  <div class="progress-mini-val" id="stat-weak-topics">0</div>
+                  <div class="progress-mini-lbl">Needs focus</div>
+                </div>
+              </div>
+              <div class="progress-bar-track" style="height:8px;">
+                <div id="overall-progress-fill" class="progress-bar-fill" style="width:0%;"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="dashboard-mid-grid">
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Study Materials</h3>
+              <a href="/pages/library.html" class="text-xs font-semibold" style="color:var(--primary);">View All →</a>
+            </div>
+            <div id="recent-materials-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Upcoming Study Planner Tasks</h3>
+              <a href="/pages/planner.html" class="text-xs font-semibold" style="color:var(--primary);">Open Planner →</a>
+            </div>
+            <div id="upcoming-tasks-list"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">My Courses</h3>
+            <a href="/pages/courses.html" class="text-xs font-semibold" style="color:var(--primary);">Manage Courses →</a>
+          </div>
+          <div id="course-overview-list" class="grid-3"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/dashboard.js"></script>
+</body>
+</html>

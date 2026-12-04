@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Studio — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/ai-tools.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>AI Study Studio</h1>
+            <p class="text-sm">Understand concepts, prepare exam answers &amp; derivations, practice quizzes, and memorize with flashcards.</p>
+          </div>
+          <span id="ai-studio-badge" class="badge badge-neutral">Checking Gemini...</span>
+        </div>
+
+        <div id="ai-cat-tabs" class="studio-categories"></div>
+        <div id="tool-chips-grid" class="studio-tool-cards"></div>
+
+        <div id="studio-generator-workspace" class="ai-workspace">
+          <section class="card">
+            <h3 style="margin-bottom:6px;" id="active-tool-heading">Configure Study Generation</h3>
+            <p id="tool-desc-banner" class="text-xs text-muted" style="margin-bottom:16px;"></p>
+
+            <form id="ai-generate-form">
+              <div class="form-group">
+                <label class="form-label" for="ai-title">Material Title (Optional)</label>
+                <input class="form-control" id="ai-title" placeholder="Auto-generated if left blank" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="ai-course">Course</label>
+                  <select class="form-select" id="ai-course"><option value="">General</option></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ai-topic">Topic</label>
+                  <select class="form-select" id="ai-topic"><option value="">All Topics</option></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="row-between" style="margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">Ground in Uploaded Documents</label>
+                  <button type="button" id="ai-quick-upload-btn" class="btn btn-soft btn-sm">+ Quick Upload</button>
+                </div>
+                <div id="ai-docs-checklist" class="ai-docs-checklist"></div>
+              </div>
+              <div id="ai-extra-options" style="display:none;" class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="ai-count" id="ai-count-label">Item Count</label>
+                  <input class="form-control" type="number" id="ai-count" min="2" max="20" value="5" />
+                </div>
+                <div class="form-group" id="ai-difficulty-wrap">
+                  <label class="form-label" for="ai-difficulty">Difficulty</label>
+                  <select class="form-select" id="ai-difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ai-prompt">Focus Instruction / Problem / Derivation</label>
+                <textarea class="form-textarea" id="ai-prompt" placeholder="Describe the topic focus, paste a numerical problem, or name the derivation..."></textarea>
+              </div>
+              <button type="submit" id="ai-generate-btn" class="btn btn-primary btn-block">Generate with Gemini AI</button>
+            </form>
+          </section>
+
+          <section class="card ai-output-card">
+            <div class="card-header ai-output-header">
+              <div style="min-width:0;">
+                <h3 id="output-title" class="card-title">Generated Study Output</h3>
+                <p id="output-meta" class="text-xs text-muted" style="margin-top:3px;">Select a tool and source documents on the left.</p>
+              </div>
+              <div id="output-actions" style="display:none;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="copy-output-btn" class="btn btn-secondary btn-sm">Copy</button>
+                <a id="download-pdf-link" class="btn btn-secondary btn-sm" target="_blank">Download PDF</a>
+                <button type="button" id="open-extra-btn" class="btn btn-primary btn-sm" style="display:none;">Open Interactive View</button>
+              </div>
+            </div>
+
+            <div id="output-body" class="markdown-body" style="flex:1;">
+              <div class="empty-state">Your generated summary, revision notes, important Q&amp;A, 2/5/10-mark answers, numerical solution, or step-by-step derivation will appear here and save automatically to My Library.</div>
+            </div>
+            <div id="output-citations" class="citation-pills" style="display:none;"></div>
+          </section>
+        </div>
+
+        <section id="studio-interactive-panel" class="card" style="display:none;"></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/aiTools.js"></script>
+</body>
+</html>

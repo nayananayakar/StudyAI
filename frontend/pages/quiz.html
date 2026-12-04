@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizzes — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/quiz.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Interactive Quizzes</h1>
+            <p class="text-sm">Test your knowledge, inspect explanations, and detect weak topics automatically.</p>
+          </div>
+          <button type="button" id="new-quiz-btn" class="btn btn-primary">+ Generate AI Quiz</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Saved Quizzes</h3>
+            <div id="quizzes-list" class="stack" style="gap:10px;"></div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Recent Quiz Attempts</h3>
+            <div id="attempts-list" class="stack" style="gap:10px;"></div>
+          </section>
+        </div>
+
+        <section id="active-quiz-stage" class="card" style="display:none;"></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/quiz.js"></script>
+</body>
+</html>

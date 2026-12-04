@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Library — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/library.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>My Library</h1>
+            <p class="text-sm">All uploaded PDFs/documents, AI study materials, flashcards, study history, and General Library in one place.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="lib-upload-doc-btn" class="btn btn-secondary">+ Upload Document</button>
+            <a href="/pages/ai-tools.html" class="btn btn-primary">+ Generate Material</a>
+          </div>
+        </div>
+
+        <div style="margin-bottom:18px;overflow-x:auto;">
+          <div class="segmented-control" role="tablist">
+            <button type="button" class="segmented-btn active" data-lib-tab="materials" id="tab-btn-materials">AI Materials &amp; History</button>
+            <button type="button" class="segmented-btn" data-lib-tab="documents" id="tab-btn-documents">Uploaded Docs &amp; General Library</button>
+            <button type="button" class="segmented-btn" data-lib-tab="flashcards" id="tab-btn-flashcards">Saved Flashcards</button>
+          </div>
+        </div>
+
+        <section id="panel-materials">
+          <div class="library-toolbar">
+            <input type="search" class="form-control" id="lib-search" placeholder="Search materials by title or content..." />
+            <select class="form-select" id="lib-course"><option value="">All Courses</option></select>
+            <select class="form-select" id="lib-tool"><option value="">All Material Types</option></select>
+          </div>
+          <div id="materials-grid" class="grid-2"></div>
+        </section>
+
+        <section id="panel-documents" style="display:none;">
+          <div class="library-toolbar">
+            <input type="search" class="form-control" id="doc-search" placeholder="Search uploaded files..." />
+            <select class="form-select" id="doc-course-filter">
+              <option value="">All Courses</option>
+              <option value="unassigned">General Library (Unassigned)</option>
+            </select>
+            <select class="form-select" id="doc-cat-filter">
+              <option value="">All Document Types</option>
+              <option value="notes">Lecture Notes</option>
+              <option value="syllabus">Syllabus</option>
+              <option value="question_paper">Question Paper</option>
+              <option value="textbook">Textbook Chapter</option>
+              <option value="assignment">Assignment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div id="documents-grid" class="grid-2"></div>
+        </section>
+
+        <section id="panel-flashcards" style="display:none;">
+          <div class="library-toolbar">
+            <select class="form-select" id="lib-fc-deck"><option value="">All Flashcard Decks</option></select>
+            <a href="/pages/ai-tools.html?category=memorize&panel=flashcard_review" class="btn btn-primary btn-sm">Open 3D Flashcard Review →</a>
+          </div>
+          <div id="lib-flashcards-grid" class="grid-3"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/library.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.chart-box {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.subject-progress-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+}

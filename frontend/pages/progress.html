@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress Analytics — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/progress.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Progress &amp; Performance Analytics</h1>
+            <p class="text-sm">Monitor course mastery, subject completion, quiz score trends, and weak topics.</p>
+          </div>
+        </div>
+
+        <section class="grid-4" style="margin-bottom:22px;">
+          <div class="card stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Completed Topics</span>
+              <span class="stat-icon teal" id="pr-icon-completed"></span>
+            </div>
+            <span class="stat-value" id="pr-completed">0</span>
+            <span class="stat-sub">Topics mastered</span>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Pending Topics</span>
+              <span class="stat-icon" id="pr-icon-pending"></span>
+            </div>
+            <span class="stat-value" id="pr-pending">0</span>
+            <span class="stat-sub">Remaining in syllabus</span>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Avg Quiz Score</span>
+              <span class="stat-icon info" id="pr-icon-quiz"></span>
+            </div>
+            <span class="stat-value" id="pr-quiz-avg">0%</span>
+            <span class="stat-sub">Across all attempts</span>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Weak Topics</span>
+              <span class="stat-icon warning" id="pr-icon-weak"></span>
+            </div>
+            <span class="stat-value" id="pr-weak-count">0</span>
+            <span class="stat-sub">Flagged for revision</span>
+          </div>
+        </section>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Quiz Performance Trend</h3>
+            <div class="chart-box"><canvas id="quiz-trend-chart"></canvas></div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Study Activity (Minutes Completed)</h3>
+            <div class="chart-box"><canvas id="study-activity-chart"></canvas></div>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Course &amp; Subject Progress</h3>
+            <div id="course-subject-progress" class="stack" style="gap:12px;"></div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Weak Topics Requiring Revision</h3>
+            <div id="weak-topics-list" class="stack" style="gap:10px;"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="/js/pages/progress.js"></script>
+</body>
+</html>

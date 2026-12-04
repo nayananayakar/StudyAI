@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/pages/flashcards.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Active Recall Flashcards</h1>
+            <p class="text-sm">Flip cards, mark Easy or Difficult for spaced revision, or generate decks with Gemini AI.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="create-card-btn" class="btn btn-secondary">+ Add Card</button>
+            <button type="button" id="generate-cards-btn" class="btn btn-primary">Generate AI Deck</button>
+          </div>
+        </div>
+
+        <div class="flashcard-toolbar">
+          <div class="flashcard-filters">
+            <select class="form-select" id="fc-filter-rating" style="max-width:220px;">
+              <option value="">All Cards</option>
+              <option value="difficult">Difficult (Revise Later)</option>
+              <option value="new">New Cards</option>
+              <option value="easy">Easy Cards</option>
+            </select>
+            <select class="form-select" id="fc-filter-deck" style="max-width:250px;">
+              <option value="">All Decks</option>
+            </select>
+          </div>
+          <div id="fc-stats-pills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+
+        <section id="flashcard-player" class="card" style="margin-bottom:22px;"></section>
+        <section id="flashcard-list" class="grid-3"></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/flashcards.js"></script>
+</body>
+</html>

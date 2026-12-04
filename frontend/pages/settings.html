@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Settings</h1>
+            <p class="text-sm">Manage your account settings, password security, and application preferences.</p>
+          </div>
+          <a href="/pages/profile.html" class="btn btn-secondary">Edit Academic Profile →</a>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h3 style="margin-bottom:14px;">Account &amp; Application Preferences</h3>
+            <form id="settings-prefs-form">
+              <div class="form-group">
+                <label class="form-label" for="pref-email-readonly">Account Email</label>
+                <input class="form-control" id="pref-email-readonly" disabled />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Avatar Accent Color</label>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;" id="avatar-color-picker">
+                  <button type="button" class="btn btn-sm color-swatch" data-color="#7656B8" style="background:#7656B8;color:#fff;">Lavender</button>
+                  <button type="button" class="btn btn-sm color-swatch" data-color="#39294F" style="background:#39294F;color:#fff;">Dark Purple</button>
+                  <button type="button" class="btn btn-sm color-swatch" data-color="#5F429E" style="background:#5F429E;color:#fff;">Violet</button>
+                  <button type="button" class="btn btn-sm color-swatch" data-color="#8E6FD1" style="background:#8E6FD1;color:#fff;">Soft Plum</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="pref-default-tool">Default AI Study Tool</label>
+                  <select class="form-select" id="pref-default-tool">
+                    <option value="short_summary">Short Summary</option>
+                    <option value="detailed_summary">Detailed Summary</option>
+                    <option value="revision_notes">Revision Notes</option>
+                    <option value="important_qa">Important Questions</option>
+                    <option value="two_mark">2-Mark Answers</option>
+                    <option value="five_mark">5-Mark Answers</option>
+                    <option value="ten_mark">10-Mark Answers</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pref-quiz-diff">Default Quiz Difficulty</label>
+                  <select class="form-select" id="pref-quiz-diff">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                  <input type="checkbox" id="pref-reminders" style="width:17px;height:17px;accent-color:var(--primary);" />
+                  <span class="text-sm font-semibold">Enable study planner reminders by default</span>
+                </label>
+              </div>
+
+              <button type="submit" id="save-prefs-btn" class="btn btn-primary">Save Preferences</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h3 style="margin-bottom:14px;">Password Management</h3>
+            <form id="password-form">
+              <div class="form-group">
+                <label class="form-label" for="currentPassword">Current Password</label>
+                <input class="form-control" type="password" id="currentPassword" name="currentPassword" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newPassword">New Password</label>
+                <input class="form-control" type="password" id="newPassword" name="newPassword" minlength="8" required />
+              </div>
+              <button type="submit" id="save-password-btn" class="btn btn-secondary">Update Password</button>
+            </form>
+
+            <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border-color);">
+              <h4 style="margin-bottom:8px;">AI &amp; Upload System Status</h4>
+              <p class="text-sm" id="ai-config-status" style="margin-bottom:8px;">Checking Gemini AI status...</p>
+              <p class="text-xs text-muted">Upload Limits: PDF up to 100 MB · DOCX up to 25 MB · JPG/PNG up to 15 MB</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/settings.js"></script>
+</body>
+</html>

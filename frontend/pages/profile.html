@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — StudyAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-main">
+      <header id="app-topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>My Profile</h1>
+            <p class="text-sm">Manage your student profile, college, branch, semester, and academic study goals.</p>
+          </div>
+          <a href="/pages/settings.html" class="btn btn-secondary">Go to Settings →</a>
+        </div>
+
+        <section class="card card-lavender" style="margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div id="profile-avatar-lg" class="user-avatar" style="width:56px;height:56px;font-size:1.15rem;background:#7656B8;">S</div>
+          <div>
+            <h2 id="profile-banner-name">Student</h2>
+            <p id="profile-banner-meta" class="text-sm"></p>
+          </div>
+        </section>
+
+        <section class="card" style="max-width:760px;">
+          <h3 style="margin-bottom:16px;">Academic Details</h3>
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="fullName">Student Name</label>
+                <input class="form-control" id="fullName" name="fullName" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input class="form-control" id="email" disabled />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="institution">College / University</label>
+                <input class="form-control" id="institution" name="institution" placeholder="e.g. National Institute of Technology" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="branch">Branch / Department</label>
+                <input class="form-control" id="branch" name="branch" placeholder="e.g. Computer Science & Engineering" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="semester">Semester / Year</label>
+                <input class="form-control" id="semester" name="semester" placeholder="e.g. Semester 5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="academicLevel">Academic Level</label>
+                <select class="form-select" id="academicLevel" name="academicLevel">
+                  <option value="High School">High School</option>
+                  <option value="Undergraduate">Undergraduate</option>
+                  <option value="Postgraduate">Postgraduate</option>
+                  <option value="Competitive Exam">Competitive Exam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="targetExam">Target Exam</label>
+                <input class="form-control" id="targetExam" name="targetExam" placeholder="e.g. End Semester Finals" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dailyStudyGoalHours">Daily Study Goal (Hours)</label>
+                <input class="form-control" type="number" step="0.5" min="0.5" max="16" id="dailyStudyGoalHours" name="dailyStudyGoalHours" />
+              </div>
+            </div>
+
+            <button type="submit" id="save-profile-btn" class="btn btn-primary">Save Profile</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/profile.js"></script>
+</body>
+</html>
