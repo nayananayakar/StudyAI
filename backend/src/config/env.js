@@ -77,6 +77,26 @@ function buildMysqlSslConfig(dbConfig) {
   return ssl;
 }
 
+function resolveStorageConfig(rawEnv = process.env) {
+  const driverRaw = (rawEnv.STORAGE_DRIVER || 'local').trim().toLowerCase();
+  const driver = driverRaw === 'r2' ? 'r2' : 'local';
+  const accountId = (rawEnv.R2_ACCOUNT_ID || '').trim();
+  const rawEndpoint = (rawEnv.R2_ENDPOINT || '').trim();
+  const endpoint = (rawEndpoint || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')).replace(/\/+$/, '');
+
+  return {
+    driver,
+    r2: {
+      accountId,
+      endpoint,
+      bucket: (rawEnv.R2_BUCKET || 'studyai-documents').trim(),
+      accessKeyId: (rawEnv.R2_ACCESS_KEY_ID || '').trim(),
+      secretAccessKey: (rawEnv.R2_SECRET_ACCESS_KEY || '').trim(),
+      keyPrefix: (rawEnv.R2_KEY_PREFIX || '').trim().replace(/^\/+|\/+$/g, '')
+    }
+  };
+}
+
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 const env = {
@@ -101,13 +121,21 @@ const env = {
     maxDocxSizeMb: Number(process.env.MAX_DOCX_SIZE_MB || 25),
     maxImageSizeMb: Number(process.env.MAX_IMAGE_SIZE_MB || 15),
     uploadDir: path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'storage/uploads')
-  }
+  },
+  storage: resolveStorageConfig(process.env)
 };
 
 const GEMINI_PLACEHOLDERS = new Set([
   '',
   'your_gemini_api_key_here',
   'paste_your_gemini_api_key_here'
+]);
+
+const R2_PLACEHOLDERS = new Set([
+  '',
+  'your_cloudflare_account_id',
+  'your_r2_access_key_id',
+  'your_r2_secret_access_key'
 ]);
 
 function validateCriticalConfig() {
@@ -119,7 +147,27 @@ function validateCriticalConfig() {
   if (GEMINI_PLACEHOLDERS.has(apiKey)) {
     warnings.push('GEMINI_API_KEY is not configured in backend/.env. AI generation endpoints will return a configuration error until set.');
   }
+  if (env.storage.driver === 'r2') {
+    const { endpoint, bucket, accessKeyId, secretAccessKey } = env.storage.r2;
+    if (
+      !endpoint ||
+      endpoint.includes('your_cloudflare_account_id') ||
+      !bucket ||
+      R2_PLACEHOLDERS.has(accessKeyId) ||
+      R2_PLACEHOLDERS.has(secretAccessKey)
+    ) {
+      warnings.push('STORAGE_DRIVER is set to r2, but R2 credentials or endpoint are missing.');
+    }
+  }
   return warnings;
 }
 
-module.exports = { env, validateCriticalConfig, GEMINI_PLACEHOLDERS, resolveDatabaseConfig, buildMysqlSslConfig };
+module.exports = {
+  env,
+  validateCriticalConfig,
+  GEMINI_PLACEHOLDERS,
+  R2_PLACEHOLDERS,
+  resolveDatabaseConfig,
+  buildMysqlSslConfig,
+  resolveStorageConfig
+};

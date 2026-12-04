@@ -1,13 +1,33 @@
 const fs = require('fs');
 const path = require('path');
+const { Readable } = require('stream');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const documentModel = require('../models/documentModel');
 const courseModel = require('../models/courseModel');
 const documentProcessor = require('../services/documentProcessorService');
+const objectStorageService = require('../services/objectStorageService');
 const { env } = require('../config/env');
 const { getMaxSizeMbForExt } = require('../middleware/uploadMiddleware');
 const { safeUnlink, toPortableStoragePath, resolveDocumentFilePath } = require('../utils/fileUtils');
+
+const CONTENT_TYPE_BY_EXT = {
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+};
+
+function setDocumentResponseHeaders(res, document, downloadFlag) {
+  const ext = path.extname(document.original_name || '').toLowerCase();
+  const disposition = downloadFlag === '1' || downloadFlag === 'true' ? 'attachment' : 'inline';
+  res.setHeader('Content-Type', CONTENT_TYPE_BY_EXT[ext] || document.mime_type || 'application/octet-stream');
+  res.setHeader(
+    'Content-Disposition',
+    `${disposition}; filename="${encodeURIComponent(document.original_name)}"`
+  );
+}
 
 const uploadDocument = asyncHandler(async (req, res) => {
   if (!req.file) {
@@ -34,7 +54,18 @@ const uploadDocument = asyncHandler(async (req, res) => {
     ? req.body.documentCategory
     : 'notes';
 
+  const useR2 = env.storage.driver === 'r2';
+  let uploadedObjectKey = null;
+
   try {
+    if (useR2 && !objectStorageService.isR2Configured()) {
+      throw new ApiError(
+        500,
+        'Cloudflare R2 object storage is not configured on the server.',
+        'STORAGE_CONFIG_ERROR'
+      );
+    }
+
     if (courseId) {
       const course = await courseModel.findCourseByIdForUser(courseId, req.user.id);
       if (!course) {
@@ -44,6 +75,20 @@ const uploadDocument = asyncHandler(async (req, res) => {
 
     const processed = await documentProcessor.processUploadedDocument(req.file);
 
+    let storagePath = toPortableStoragePath(req.file.path, env.upload.uploadDir);
+    if (useR2) {
+      uploadedObjectKey = objectStorageService.buildDocumentObjectKey({
+        userId: req.user.id,
+        storedName: req.file.filename
+      });
+      await objectStorageService.putObjectFromFile({
+        filePath: req.file.path,
+        key: uploadedObjectKey,
+        contentType: req.file.mimetype
+      });
+      storagePath = uploadedObjectKey;
+    }
+
     const saved = await documentModel.createDocument({
       userId: req.user.id,
       courseId,
@@ -52,7 +97,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
       topicId,
       originalName: req.file.originalname,
       storedName: req.file.filename,
-      storagePath: toPortableStoragePath(req.file.path, env.upload.uploadDir),
+      storagePath,
       mimeType: req.file.mimetype,
       fileExtension: processed.fileExtension,
       fileSizeBytes: req.file.size,
@@ -74,8 +119,15 @@ const uploadDocument = asyncHandler(async (req, res) => {
       data: { document: saved }
     });
   } catch (error) {
+    if (uploadedObjectKey) {
+      await objectStorageService.deleteObject({ key: uploadedObjectKey }).catch(() => {});
+    }
     await safeUnlink(req.file.path).catch(() => {});
     throw error;
+  } finally {
+    if (useR2) {
+      await safeUnlink(req.file.path).catch(() => {});
+    }
   }
 });
 
@@ -108,10 +160,43 @@ const getDocument = asyncHandler(async (req, res) => {
   });
 });
 
-const previewDocumentFile = asyncHandler(async (req, res) => {
+const previewDocumentFile = asyncHandler(async (req, res, next) => {
   const document = await documentModel.findByIdForUser(Number(req.params.id), req.user.id);
   if (!document) {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
+  }
+
+  if (env.storage.driver === 'r2') {
+    const objectKey = objectStorageService.buildDocumentObjectKey({
+      userId: document.user_id,
+      storedName: document.stored_name,
+      storagePath: document.storage_path
+    });
+    const obj = await objectStorageService.getObjectStream({ key: objectKey });
+    setDocumentResponseHeaders(res, document, req.query.download);
+    if (obj.contentLength !== null && Number.isFinite(obj.contentLength)) {
+      res.setHeader('Content-Length', String(obj.contentLength));
+    }
+
+    const readable =
+      typeof obj.stream.pipe === 'function'
+        ? obj.stream
+        : Readable.fromWeb(obj.stream);
+
+    readable.on('error', (err) => {
+      if (!res.headersSent) {
+        next(err);
+      } else {
+        res.destroy(err);
+      }
+    });
+    res.on('close', () => {
+      if (typeof readable.destroy === 'function') {
+        readable.destroy();
+      }
+    });
+    readable.pipe(res);
+    return;
   }
 
   const resolvedFilePath = resolveDocumentFilePath(document, env.upload.uploadDir);
@@ -119,24 +204,7 @@ const previewDocumentFile = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Stored file is no longer available on disk.', 'FILE_MISSING');
   }
 
-  const ext = path.extname(document.original_name || '').toLowerCase();
-  const contentTypeMap = {
-    '.pdf': 'application/pdf',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  };
-
-  const disposition = req.query.download === '1' || req.query.download === 'true'
-    ? 'attachment'
-    : 'inline';
-
-  res.setHeader('Content-Type', contentTypeMap[ext] || document.mime_type || 'application/octet-stream');
-  res.setHeader(
-    'Content-Disposition',
-    `${disposition}; filename="${encodeURIComponent(document.original_name)}"`
-  );
+  setDocumentResponseHeaders(res, document, req.query.download);
   res.sendFile(resolvedFilePath);
 });
 
@@ -168,7 +236,16 @@ const deleteDocument = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
   }
 
-  await safeUnlink(resolveDocumentFilePath(deleted, env.upload.uploadDir)).catch(() => {});
+  if (env.storage.driver === 'r2') {
+    const objectKey = objectStorageService.buildDocumentObjectKey({
+      userId: deleted.user_id,
+      storedName: deleted.stored_name,
+      storagePath: deleted.storage_path
+    });
+    await objectStorageService.deleteObject({ key: objectKey }).catch(() => {});
+  } else {
+    await safeUnlink(resolveDocumentFilePath(deleted, env.upload.uploadDir)).catch(() => {});
+  }
 
   res.json({
     success: true,
