@@ -92,7 +92,23 @@ test('resolveStorageConfig and buildDocumentObjectKey handle R2 settings and key
   });
   assert.equal(r2Cfg.driver, 'r2');
   assert.equal(r2Cfg.r2.endpoint, 'https://acc123.r2.cloudflarestorage.com');
+  assert.equal(r2Cfg.r2.region, 'auto');
+  assert.equal(r2Cfg.r2.forcePathStyle, false);
   assert.equal(objectStorageService.isR2Configured(r2Cfg), true);
+
+  const supabaseCfg = resolveStorageConfig({
+    STORAGE_DRIVER: 's3',
+    S3_ENDPOINT: 'https://demo123.supabase.co/storage/v1/s3',
+    S3_REGION: 'ap-south-1',
+    S3_BUCKET: 'studyai-documents',
+    S3_ACCESS_KEY_ID: 's3_ak_test',
+    S3_SECRET_ACCESS_KEY: 's3_sk_test'
+  });
+  assert.equal(supabaseCfg.driver, 's3');
+  assert.equal(supabaseCfg.r2.endpoint, 'https://demo123.supabase.co/storage/v1/s3');
+  assert.equal(supabaseCfg.r2.region, 'ap-south-1');
+  assert.equal(supabaseCfg.r2.forcePathStyle, true);
+  assert.equal(objectStorageService.isR2Configured(supabaseCfg), true);
 
   assert.equal(
     objectStorageService.buildDocumentObjectKey({ userId: 1, storedName: 'abc.pdf' }, r2Cfg),

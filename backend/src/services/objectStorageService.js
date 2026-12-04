@@ -7,14 +7,14 @@ const {
   HeadObjectCommand,
   DeleteObjectCommand
 } = require('@aws-sdk/client-s3');
-const { env, R2_PLACEHOLDERS } = require('../config/env');
+const { env, OBJECT_STORAGE_PLACEHOLDERS } = require('../config/env');
 const ApiError = require('../utils/ApiError');
 
 let s3ClientInstance = null;
 let customS3Client = null;
 
 /**
- * Allows automated tests to inject a mock S3-compatible client without hitting live R2.
+ * Allows automated tests to inject a mock S3-compatible client without hitting live storage.
  */
 function setS3ClientForTest(client) {
   customS3Client = client || null;
@@ -30,11 +30,12 @@ function isR2Configured(storageConfig = env.storage) {
   return Boolean(
     endpoint &&
       !endpoint.includes('your_cloudflare_account_id') &&
+      !endpoint.includes('your_project_ref') &&
       bucket &&
       accessKeyId &&
       secretAccessKey &&
-      !R2_PLACEHOLDERS.has(accessKeyId) &&
-      !R2_PLACEHOLDERS.has(secretAccessKey)
+      !OBJECT_STORAGE_PLACEHOLDERS.has(accessKeyId) &&
+      !OBJECT_STORAGE_PLACEHOLDERS.has(secretAccessKey)
   );
 }
 
@@ -46,15 +47,16 @@ function getR2Client(storageConfig = env.storage) {
   if (!isR2Configured(storageConfig)) {
     throw new ApiError(
       500,
-      'Cloudflare R2 object storage is not configured on the server.',
+      'Cloud object storage is not configured on the server.',
       'STORAGE_CONFIG_ERROR'
     );
   }
 
   if (!s3ClientInstance) {
     s3ClientInstance = new S3Client({
-      region: 'auto',
+      region: storageConfig.r2.region || 'auto',
       endpoint: storageConfig.r2.endpoint,
+      forcePathStyle: Boolean(storageConfig.r2.forcePathStyle),
       credentials: {
         accessKeyId: storageConfig.r2.accessKeyId,
         secretAccessKey: storageConfig.r2.secretAccessKey

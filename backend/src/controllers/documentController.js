@@ -7,7 +7,7 @@ const documentModel = require('../models/documentModel');
 const courseModel = require('../models/courseModel');
 const documentProcessor = require('../services/documentProcessorService');
 const objectStorageService = require('../services/objectStorageService');
-const { env } = require('../config/env');
+const { env, isObjectStorageDriver } = require('../config/env');
 const { getMaxSizeMbForExt } = require('../middleware/uploadMiddleware');
 const { safeUnlink, toPortableStoragePath, resolveDocumentFilePath } = require('../utils/fileUtils');
 
@@ -54,7 +54,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
     ? req.body.documentCategory
     : 'notes';
 
-  const useR2 = env.storage.driver === 'r2';
+  const useR2 = isObjectStorageDriver(env.storage.driver);
   let uploadedObjectKey = null;
 
   try {
@@ -166,7 +166,7 @@ const previewDocumentFile = asyncHandler(async (req, res, next) => {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
   }
 
-  if (env.storage.driver === 'r2') {
+  if (isObjectStorageDriver(env.storage.driver)) {
     const objectKey = objectStorageService.buildDocumentObjectKey({
       userId: document.user_id,
       storedName: document.stored_name,
@@ -236,7 +236,7 @@ const deleteDocument = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
   }
 
-  if (env.storage.driver === 'r2') {
+  if (isObjectStorageDriver(env.storage.driver)) {
     const objectKey = objectStorageService.buildDocumentObjectKey({
       userId: deleted.user_id,
       storedName: deleted.stored_name,

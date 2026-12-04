@@ -2,7 +2,7 @@ const os = require('os');
 const path = require('path');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
-const { env } = require('../config/env');
+const { env, isObjectStorageDriver } = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const { ensureDirExists } = require('../utils/fileUtils');
 
@@ -27,10 +27,9 @@ function getMaxSizeMbForExt(ext) {
 
 const storage = multer.diskStorage({
   destination(req, _file, cb) {
-    const baseDir =
-      env.storage.driver === 'r2'
-        ? path.join(os.tmpdir(), 'studyai-uploads')
-        : env.upload.uploadDir;
+    const baseDir = isObjectStorageDriver(env.storage.driver)
+      ? path.join(os.tmpdir(), 'studyai-uploads')
+      : env.upload.uploadDir;
     const userDir = path.join(baseDir, `user_${req.user.id}`);
     ensureDirExists(userDir);
     cb(null, userDir);

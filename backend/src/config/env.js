@@ -77,22 +77,34 @@ function buildMysqlSslConfig(dbConfig) {
   return ssl;
 }
 
+function isObjectStorageDriver(driver) {
+  return driver === 'r2' || driver === 's3';
+}
+
 function resolveStorageConfig(rawEnv = process.env) {
   const driverRaw = (rawEnv.STORAGE_DRIVER || 'local').trim().toLowerCase();
-  const driver = driverRaw === 'r2' ? 'r2' : 'local';
+  const driver = isObjectStorageDriver(driverRaw) ? driverRaw : 'local';
   const accountId = (rawEnv.R2_ACCOUNT_ID || '').trim();
-  const rawEndpoint = (rawEnv.R2_ENDPOINT || '').trim();
-  const endpoint = (rawEndpoint || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')).replace(/\/+$/, '');
+  const rawEndpoint = (rawEnv.S3_ENDPOINT || rawEnv.R2_ENDPOINT || '').trim();
+  const endpoint = (
+    rawEndpoint || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')
+  ).replace(/\/+$/, '');
+  const forcePathStyleDefault = driver === 's3' && !endpoint.includes('.r2.cloudflarestorage.com');
 
   return {
     driver,
     r2: {
       accountId,
       endpoint,
-      bucket: (rawEnv.R2_BUCKET || 'studyai-documents').trim(),
-      accessKeyId: (rawEnv.R2_ACCESS_KEY_ID || '').trim(),
-      secretAccessKey: (rawEnv.R2_SECRET_ACCESS_KEY || '').trim(),
-      keyPrefix: (rawEnv.R2_KEY_PREFIX || '').trim().replace(/^\/+|\/+$/g, '')
+      region: (rawEnv.S3_REGION || rawEnv.R2_REGION || 'auto').trim(),
+      forcePathStyle:
+        rawEnv.S3_FORCE_PATH_STYLE !== undefined && rawEnv.S3_FORCE_PATH_STYLE !== ''
+          ? parseBoolean(rawEnv.S3_FORCE_PATH_STYLE, forcePathStyleDefault)
+          : forcePathStyleDefault,
+      bucket: (rawEnv.S3_BUCKET || rawEnv.R2_BUCKET || 'studyai-documents').trim(),
+      accessKeyId: (rawEnv.S3_ACCESS_KEY_ID || rawEnv.R2_ACCESS_KEY_ID || '').trim(),
+      secretAccessKey: (rawEnv.S3_SECRET_ACCESS_KEY || rawEnv.R2_SECRET_ACCESS_KEY || '').trim(),
+      keyPrefix: (rawEnv.S3_KEY_PREFIX || rawEnv.R2_KEY_PREFIX || '').trim().replace(/^\/+|\/+$/g, '')
     }
   };
 }
@@ -131,11 +143,13 @@ const GEMINI_PLACEHOLDERS = new Set([
   'paste_your_gemini_api_key_here'
 ]);
 
-const R2_PLACEHOLDERS = new Set([
+const OBJECT_STORAGE_PLACEHOLDERS = new Set([
   '',
   'your_cloudflare_account_id',
   'your_r2_access_key_id',
-  'your_r2_secret_access_key'
+  'your_r2_secret_access_key',
+  'your_s3_access_key_id',
+  'your_s3_secret_access_key'
 ]);
 
 function validateCriticalConfig() {
@@ -147,16 +161,17 @@ function validateCriticalConfig() {
   if (GEMINI_PLACEHOLDERS.has(apiKey)) {
     warnings.push('GEMINI_API_KEY is not configured in backend/.env. AI generation endpoints will return a configuration error until set.');
   }
-  if (env.storage.driver === 'r2') {
+  if (isObjectStorageDriver(env.storage.driver)) {
     const { endpoint, bucket, accessKeyId, secretAccessKey } = env.storage.r2;
     if (
       !endpoint ||
       endpoint.includes('your_cloudflare_account_id') ||
+      endpoint.includes('your_project_ref') ||
       !bucket ||
-      R2_PLACEHOLDERS.has(accessKeyId) ||
-      R2_PLACEHOLDERS.has(secretAccessKey)
+      OBJECT_STORAGE_PLACEHOLDERS.has(accessKeyId) ||
+      OBJECT_STORAGE_PLACEHOLDERS.has(secretAccessKey)
     ) {
-      warnings.push('STORAGE_DRIVER is set to r2, but R2 credentials or endpoint are missing.');
+      warnings.push(`STORAGE_DRIVER is set to ${env.storage.driver}, but S3/R2 credentials or endpoint are missing.`);
     }
   }
   return warnings;
@@ -166,8 +181,10 @@ module.exports = {
   env,
   validateCriticalConfig,
   GEMINI_PLACEHOLDERS,
-  R2_PLACEHOLDERS,
+  R2_PLACEHOLDERS: OBJECT_STORAGE_PLACEHOLDERS,
+  OBJECT_STORAGE_PLACEHOLDERS,
   resolveDatabaseConfig,
   buildMysqlSslConfig,
-  resolveStorageConfig
+  resolveStorageConfig,
+  isObjectStorageDriver
 };
