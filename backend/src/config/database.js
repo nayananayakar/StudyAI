@@ -1,10 +1,11 @@
 const mysql = require('mysql2/promise');
-const { env } = require('./env');
+const { env, buildMysqlSslConfig } = require('./env');
 
 let pool = null;
 
 function getPool() {
   if (!pool) {
+    const ssl = buildMysqlSslConfig(env.db);
     pool = mysql.createPool({
       host: env.db.host,
       port: env.db.port,
@@ -15,7 +16,8 @@ function getPool() {
       connectionLimit: env.db.connectionLimit,
       queueLimit: 0,
       namedPlaceholders: false,
-      timezone: 'Z'
+      timezone: 'Z',
+      ...(ssl ? { ssl } : {})
     });
   }
   return pool;

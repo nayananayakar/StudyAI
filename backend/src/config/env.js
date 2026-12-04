@@ -3,20 +3,87 @@ const dotenv = require('dotenv');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+function parseBoolean(value, defaultValue = false) {
+  if (value === undefined || value === null || value === '') return defaultValue;
+  const normalized = String(value).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'off'].includes(normalized)) return false;
+  return defaultValue;
+}
+
+function parseMysqlUrl(rawUrl) {
+  if (!rawUrl || !String(rawUrl).trim()) return null;
+  try {
+    const parsed = new URL(String(rawUrl).trim());
+    if (!parsed.protocol.startsWith('mysql')) return null;
+    const sslMode = (parsed.searchParams.get('ssl-mode') || parsed.searchParams.get('sslMode') || '').toUpperCase();
+    const sslParam = parsed.searchParams.get('ssl');
+    return {
+      host: parsed.hostname || undefined,
+      port: parsed.port ? Number(parsed.port) : undefined,
+      user: parsed.username ? decodeURIComponent(parsed.username) : undefined,
+      password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
+      name: parsed.pathname ? decodeURIComponent(parsed.pathname.replace(/^\/+/, '')) : undefined,
+      ssl: sslParam !== null ? parseBoolean(sslParam, false) : ['REQUIRED', 'VERIFY_CA', 'VERIFY_IDENTITY'].includes(sslMode)
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves MySQL connection configuration supporting explicit DB_* variables,
+ * Railway's MYSQL* variables, and mysql:// connection URLs.
+ */
+function resolveDatabaseConfig(rawEnv = process.env) {
+  const urlConfig =
+    parseMysqlUrl(rawEnv.DB_URL) ||
+    parseMysqlUrl(rawEnv.MYSQL_URL) ||
+    parseMysqlUrl(rawEnv.MYSQL_PRIVATE_URL) ||
+    parseMysqlUrl(rawEnv.DATABASE_URL) ||
+    {};
+
+  const sslEnabled =
+    rawEnv.DB_SSL !== undefined && rawEnv.DB_SSL !== ''
+      ? parseBoolean(rawEnv.DB_SSL, false)
+      : Boolean(urlConfig.ssl);
+
+  return {
+    host: rawEnv.DB_HOST || rawEnv.MYSQLHOST || urlConfig.host || '127.0.0.1',
+    port: Number(rawEnv.DB_PORT || rawEnv.MYSQLPORT || urlConfig.port || 3306),
+    user: rawEnv.DB_USER || rawEnv.MYSQLUSER || urlConfig.user || 'root',
+    password:
+      rawEnv.DB_PASSWORD !== undefined && rawEnv.DB_PASSWORD !== ''
+        ? rawEnv.DB_PASSWORD
+        : rawEnv.MYSQLPASSWORD !== undefined && rawEnv.MYSQLPASSWORD !== ''
+          ? rawEnv.MYSQLPASSWORD
+          : urlConfig.password || '',
+    name: rawEnv.DB_NAME || rawEnv.MYSQLDATABASE || urlConfig.name || 'studyai_db',
+    connectionLimit: Number(rawEnv.DB_CONNECTION_LIMIT || 10),
+    ssl: sslEnabled,
+    sslRejectUnauthorized: parseBoolean(rawEnv.DB_SSL_REJECT_UNAUTHORIZED, true),
+    sslCa: rawEnv.DB_SSL_CA ? String(rawEnv.DB_SSL_CA).replace(/\\n/g, '\n') : ''
+  };
+}
+
+function buildMysqlSslConfig(dbConfig) {
+  if (!dbConfig || !dbConfig.ssl) return undefined;
+  const ssl = {
+    rejectUnauthorized: dbConfig.sslRejectUnauthorized !== false
+  };
+  if (dbConfig.sslCa) {
+    ssl.ca = dbConfig.sslCa;
+  }
+  return ssl;
+}
+
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 const env = {
   nodeEnv: NODE_ENV,
   port: Number(process.env.PORT || 5000),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5000',
-  db: {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    name: process.env.DB_NAME || 'studyai_db',
-    connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10)
-  },
+  db: resolveDatabaseConfig(process.env),
   jwt: {
     secret: process.env.JWT_SECRET || (NODE_ENV === 'test' ? 'test_only_jwt_secret_key_for_automated_suite' : ''),
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
@@ -55,4 +122,4 @@ function validateCriticalConfig() {
   return warnings;
 }
 
-module.exports = { env, validateCriticalConfig, GEMINI_PLACEHOLDERS };
+module.exports = { env, validateCriticalConfig, GEMINI_PLACEHOLDERS, resolveDatabaseConfig, buildMysqlSslConfig };

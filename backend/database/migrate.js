@@ -2,23 +2,48 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+const { env, buildMysqlSslConfig } = require('../src/config/env');
 
-async function runMigrations() {
-  const dbName = process.env.DB_NAME || 'studyai_db';
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    multipleStatements: true
-  });
+async function openMigrationConnection(dbConfig) {
+  const ssl = buildMysqlSslConfig(dbConfig);
+  const baseOptions = {
+    host: dbConfig.host,
+    port: dbConfig.port,
+    user: dbConfig.user,
+    password: dbConfig.password,
+    multipleStatements: true,
+    ...(ssl ? { ssl } : {})
+  };
 
   try {
-    await connection.query(
-      `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-    await connection.query(`USE \`${dbName}\``);
+    return await mysql.createConnection({
+      ...baseOptions,
+      database: dbConfig.name
+    });
+  } catch (err) {
+    // Only fall back to creating the schema when it does not exist yet
+    if (err.code !== 'ER_BAD_DB_ERROR') {
+      throw err;
+    }
 
+    const adminConn = await mysql.createConnection(baseOptions);
+    try {
+      await adminConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${dbConfig.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+      await adminConn.query(`USE \`${dbConfig.name}\``);
+      return adminConn;
+    } catch (createErr) {
+      await adminConn.end().catch(() => {});
+      throw createErr;
+    }
+  }
+}
+
+async function runMigrations() {
+  const connection = await openMigrationConnection(env.db);
+
+  try {
     await connection.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id INT AUTO_INCREMENT PRIMARY KEY,

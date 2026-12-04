@@ -5,8 +5,9 @@ const ApiError = require('../utils/ApiError');
 const documentModel = require('../models/documentModel');
 const courseModel = require('../models/courseModel');
 const documentProcessor = require('../services/documentProcessorService');
+const { env } = require('../config/env');
 const { getMaxSizeMbForExt } = require('../middleware/uploadMiddleware');
-const { safeUnlink } = require('../utils/fileUtils');
+const { safeUnlink, toPortableStoragePath, resolveDocumentFilePath } = require('../utils/fileUtils');
 
 const uploadDocument = asyncHandler(async (req, res) => {
   if (!req.file) {
@@ -51,7 +52,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
       topicId,
       originalName: req.file.originalname,
       storedName: req.file.filename,
-      storagePath: req.file.path,
+      storagePath: toPortableStoragePath(req.file.path, env.upload.uploadDir),
       mimeType: req.file.mimetype,
       fileExtension: processed.fileExtension,
       fileSizeBytes: req.file.size,
@@ -113,7 +114,8 @@ const previewDocumentFile = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
   }
 
-  if (!fs.existsSync(document.storage_path)) {
+  const resolvedFilePath = resolveDocumentFilePath(document, env.upload.uploadDir);
+  if (!resolvedFilePath || !fs.existsSync(resolvedFilePath)) {
     throw new ApiError(404, 'Stored file is no longer available on disk.', 'FILE_MISSING');
   }
 
@@ -135,7 +137,7 @@ const previewDocumentFile = asyncHandler(async (req, res) => {
     'Content-Disposition',
     `${disposition}; filename="${encodeURIComponent(document.original_name)}"`
   );
-  res.sendFile(path.resolve(document.storage_path));
+  res.sendFile(resolvedFilePath);
 });
 
 const updateDocument = asyncHandler(async (req, res) => {
@@ -166,7 +168,7 @@ const deleteDocument = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Document not found.', 'NOT_FOUND');
   }
 
-  await safeUnlink(deleted.storage_path).catch(() => {});
+  await safeUnlink(resolveDocumentFilePath(deleted, env.upload.uploadDir)).catch(() => {});
 
   res.json({
     success: true,

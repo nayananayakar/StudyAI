@@ -9,6 +9,9 @@ const apiRoutes = require('./routes');
 
 function createApp() {
   const app = express();
+  if (env.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
 
   app.use(
     helmet({
