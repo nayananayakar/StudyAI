@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "StudyAI - AI-Powered Personalized Academic Learning and Exam Preparation Platform",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "install:all": "npm --prefix backend install",
     "dev": "npm --prefix backend run dev",
